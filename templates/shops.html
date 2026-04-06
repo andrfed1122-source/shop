@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Магазины велосипедов{% endblock %}
+{% block content %}
+<h2>Наши магазины</h2>
+<div class="shops-grid">
+    {% for shop in shops %}
+    <div class="card">
+        <h3>{{ shop.name }}</h3>
+        <p>📍 {{ shop.address }}</p>
+        <p>📞 {{ shop.phone }}</p>
+        <a href="/shop/{{ shop.id }}" class="btn">Посмотреть велосипеды →</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

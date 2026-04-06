@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop.name }}{% endblock %}
+
+{% block content %}
+<h1>{{ shop.name }}</h1>
+<p><strong>Адрес:</strong> {{ shop.address }}</p>
+<p><strong>Телефон:</strong> {{ shop.phone }}</p>
+
+<h2>Доступные велосипеды</h2>
+<div class="bike-grid">
+    {% for transport in transports %}
+    <div class="bike-card">
+        <h3>{{ transport.name }}</h3>
+        <p><strong>Бренд:</strong> {{ transport.brand }}</p>
+        <p><strong>Тип:</strong> {{ transport.type }}</p>
+        <p><strong>Цена:</strong> <span class="price">{{ transport.price_per_hour }} ₽/час</span></p>
+        <p>{{ transport.description }}</p>
+        <p><strong>Статус:</strong>
+            <span class="status {% if transport.is_available %}available{% else %}unavailable{% endif %}">
+                {% if transport.is_available %}Доступен{% else %}Недоступен{% endif %}
+            </span>
+        </p>
+        {% if transport.is_available %}
+        <a href="/shop/{{ shop.id }}/{{ transport.id }}" class="btn">Арендовать</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+<p><a href="/shop">← Назад к списку магазинов</a></p>
+{% endblock %}

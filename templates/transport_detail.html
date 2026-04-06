@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Аренда {{ transport.name }}{% endblock %}
+
+{% block content %}
+<h1>Аренда велосипеда</h1>
+<div class="bike-card">
+    <h2>{{ transport.name }}</h2>
+    <p><strong>Бренд:</strong> {{ transport.brand }}</p>
+    <p><strong>Тип:</strong> {{ transport.type }}</p>
+    <p><strong>Цена:</strong> <span class="price">{{ transport.price_per_hour }} ₽/час</span></p>
+    <p><strong>Описание:</strong> {{ transport.description }}</p>
+</div>
+
+<h2>Оформление аренды</h2>
+<form id="rentalForm">
+    <div class="form-group">
+        <label for="hours">Количество часов (1-24):</label>
+        <input type="number" id="hours" name="hours" min="1" max="24" required>
+    </div>
+    <div class="form-group">
+        <label for="customer_name">Ваше имя:</label>
+        <input type="text" id="customer_name" name="customer_name" required>
+    </div>
+    <div class="form-group">
+        <label for="customer_phone">Телефон:</label>
+        <input type="tel" id="customer_phone" name="customer_phone" required>
+    </div>
+    <button type="submit">Арендовать</button>
+</form>
+<div id="result"></div>
+<p><a href="/shop/{{ shop.id }}">← Назад к велосипедам</a></p>
+
+{% block extra_js %}
+<script>
+document.getElementById('rentalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('hours', document.getElementById('hours').value);
+    formData.append('customer_name', document.getElementById('customer_name').value);
+    formData.append('customer_phone', document.getElementById('customer_phone').value);
+
+    try {
+        const response = await fetch(`/rent/{{ shop.id }}/{{ transport.id }}`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+        const resultDiv = document.getElementById('result');
+
+        if (response.ok) {
+            resultDiv.innerHTML = `
+                <div class="success" style="background: #4CAF50; color: white; padding: 15px; border-radius: 4px; margin-top: 20px;">
+                    <h3>Успешно!</h3>
+                    <p>${result.message}</p>
+                    <p><strong>Стоимость:</strong> ${result.total_price} ₽</p>
+                    <p><strong>Время окончания:</strong> ${new Date(result.end_time).toLocaleString()}</p>
+                    <p><strong>Номер заказа:</strong> ${result.order_id}</p>
+                </div>
+            `;
+            document.getElementById('rentalForm').reset();
+        } else {
+            resultDiv.innerHTML = `<div class="error">Ошибка: ${result.detail || 'Неизвестная ошибка'}</div>`;
+        }
+    } catch (error) {
+        document.getElementById('result').innerHTML = `<div class="error">Ошибка: ${error.message}</div>`;
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}
